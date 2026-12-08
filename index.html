@@ -1,0 +1,484 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Къай тӀахье</title>
+<meta name="claude:search" content="Родословная рода в виде интерактивного древа и удобных карточек для телефона: семнадцать поколений от первого предка до наших дней. Можно искать человека по имени, переходить от родителей к детям и видеть всю линию предков. Мягкие тёплые цвета с бордовым акцентом, похоже на семейную летопись или тептар.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;500;600;700&family=Noto+Serif:wght@600&display=swap" rel="stylesheet">
+<style>
+/* VOICE warm family keepsake, read mostly on phones by relatives of all ages
+   IDEA a тептар: a family chronicle you leaf through person by person
+   PICTURE the person card with children as large rows; the full tree as a second view
+   COLOUR neutral warm grey ground, white cards, deep burgundy accent; night = charcoal
+   TYPE Noto Serif for names in titles + Noto Sans for everything read (has Ӏ)
+   LAYOUT desktop: tree beside card; phone: sticky search, tabs Семья / Древо, one column */
+:root{color-scheme:light dark;--bg:light-dark(#f5f4f2,#1a1818);--card:light-dark(#ffffff,#242121);--soft:light-dark(#ecebe8,#2c2828);--ink:light-dark(#262122,#eeeae8);--mut:light-dark(#77716f,#aaa4a2);--line:light-dark(#e1dedb,#3a3535);--acc:light-dark(#5c1f2b,#e8ddd4);--fill:light-dark(#5c1f2b,#7a2a38);--accbg:light-dark(#efecea,#322b2c);--head:light-dark(#5c1f2b,#4a1a24);--tree:light-dark(#fafafa,#1e1c1c)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+html{scroll-padding-top:130px}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Noto Sans",system-ui,sans-serif;overflow-x:clip;-webkit-text-size-adjust:100%}
+h1,h2{font-family:"Noto Serif",Georgia,serif;font-weight:600;line-height:1.1;margin:0}
+h3{font-size:15px;font-weight:600;color:var(--mut);margin:26px 0 8px}
+button,input{font:inherit;color:inherit}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body data-view="card">
+
+<style>
+.top{background:var(--head);color:#f6efe9;padding:clamp(22px,3.5vw,40px) max(4vw,16px) 0}
+.top .in{max-width:1380px;margin:0 auto;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 30px;padding-bottom:18px}
+.top h1{font-size:clamp(34px,6vw,58px)}
+.meta{color:#e4d6d3;font-size:16px}
+.orn{display:block;width:100%;height:18px;opacity:.7}
+</style>
+<header class="top">
+ <div class="in"><h1>Къай тӀахье</h1><div class="meta" id="meta">378 имён · 17 поколений</div></div>
+ <svg class="orn" aria-hidden="true"><defs><pattern id="p" width="40" height="18" patternUnits="userSpaceOnUse"><path d="M0 9h40" stroke="#e4d6d3" stroke-width=".7"/><path d="M20 3l6 6-6 6-6-6z" fill="none" stroke="#e4d6d3" stroke-width="1"/><circle cx="20" cy="9" r="1.6" fill="#e4d6d3"/></pattern></defs><rect width="100%" height="18" fill="url(#p)"/></svg>
+</header>
+
+<style>
+.tools{position:sticky;top:0;z-index:20;background:var(--bg);border-bottom:1px solid var(--line);padding:10px max(4vw,16px)}
+.tools .in{max-width:1380px;margin:0 auto;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.srch{position:relative;flex:1 1 280px;max-width:520px}
+.srch input{width:100%;height:48px;border:1.5px solid var(--line);border-radius:12px;padding:0 14px 0 44px;background:var(--card);font-size:17px}
+.srch input::placeholder{color:var(--mut)}
+.srch input:focus{outline:none;border-color:var(--acc)}
+.srch svg{position:absolute;left:14px;top:15px;width:19px;height:19px;stroke:var(--mut)}
+#res{position:absolute;top:54px;left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:12px;max-height:60svh;overflow:auto;display:none;box-shadow:0 14px 34px rgb(0 0 0/.14)}
+#res button{display:block;width:100%;text-align:left;border:0;background:none;padding:11px 16px;cursor:pointer;border-bottom:1px solid var(--line)}
+#res button:hover,#res button:focus{background:var(--accbg);outline:none}
+#res b{font-weight:600}
+#res small{display:block;color:var(--mut);font-size:14px}
+.tabs{display:none;gap:6px;width:100%}
+.tabs button{flex:1;height:44px;border:1.5px solid var(--line);background:var(--card);border-radius:10px;font-weight:600;font-size:16px;cursor:pointer}
+body[data-view=card] .tabs [data-v=card],body[data-view=tree] .tabs [data-v=tree]{background:var(--fill);border-color:var(--fill);color:#fff}
+@media(max-width:900px){.tabs{display:flex}.srch{max-width:none}}
+</style>
+<div class="tools"><div class="in">
+ <div class="srch">
+  <svg viewBox="0 0 24 24" fill="none" stroke-width="2"><circle cx="10.5" cy="10.5" r="7"/><path d="M16 16l5 5"/></svg>
+  <input id="q" type="search" placeholder="Найти по имени" autocomplete="off" aria-label="Поиск по имени">
+  <div id="res" role="listbox"></div>
+ </div>
+ <div class="tabs" role="tablist"><button data-v="card" role="tab">Семья</button><button data-v="tree" role="tab">Древо</button></div>
+</div></div>
+
+<style>
+.main{max-width:1380px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) 400px;height:min(80svh,860px);min-height:540px;border-bottom:1px solid var(--line)}
+.fig{position:relative;background:var(--tree);overflow:hidden;touch-action:none;border-inline:1px solid var(--line)}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;cursor:grab}
+.fig>svg:active{cursor:grabbing}
+.ctl{position:absolute;left:12px;top:12px;display:flex;flex-wrap:wrap;gap:6px}
+.ctl button,.zm button{height:40px;padding:0 14px;border:1px solid var(--line);border-radius:10px;background:var(--card);font-size:15px;font-weight:500;cursor:pointer}
+.ctl button:hover,.zm button:hover{border-color:var(--acc)}
+.zm{position:absolute;right:12px;bottom:12px;display:flex;flex-direction:column;gap:6px}
+.zm button{width:44px;height:44px;padding:0;font-size:22px}
+.peek{display:none;position:absolute;left:12px;right:68px;bottom:12px;height:48px;border:0;border-radius:12px;background:var(--fill);color:#fff;font-weight:600;font-size:16px;cursor:pointer;text-align:left;padding:0 16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.b1{fill:var(--soft);opacity:.55}.b0{fill:transparent}
+.gl{font:600 13px "Noto Sans",sans-serif;fill:var(--mut)}
+.lk{fill:none;stroke:var(--line);stroke-width:1.6}
+.lk.on{stroke:var(--acc);stroke-width:2.4}
+.nd{cursor:pointer}
+.nd rect.r{fill:var(--card);stroke:var(--line);stroke-width:1.3}
+.nd text.t{font:500 15px "Noto Sans",sans-serif;fill:var(--ink)}
+.nd.anc rect.r,.nd.on rect.r{fill:var(--accbg);stroke:var(--acc)}
+.nd.anc text.t,.nd.on text.t{fill:var(--acc)}
+.nd.q rect.r{stroke-dasharray:4 3;stroke:var(--mut)}
+.nd.sel rect.r{fill:var(--fill);stroke:var(--fill)}
+.nd.sel text.t{fill:#fff;font-weight:600}
+.nd:hover rect.r{stroke:var(--acc)}
+.nd:focus{outline:none}.nd:focus-visible rect.r{stroke-width:2.5;stroke:var(--acc)}
+.nd .bt{font:500 13px "Noto Sans",sans-serif;fill:var(--mut)}
+@media(max-width:900px){.main{grid-template-columns:1fr;height:auto;min-height:0;border:0}.fig{height:calc(100svh - 140px);min-height:420px;border:0}.peek{display:block}
+ body[data-view=card] .fig{display:none}body[data-view=tree] .panel,body[data-view=tree] .after{display:none}}
+</style>
+<section class="main">
+ <div class="fig" id="fig">
+  <svg id="tree" role="img" aria-label="Родословное древо"></svg>
+  <div class="ctl"><button id="bFit">Показать всё раскрытое</button><button id="bOpen">Раскрыть всё</button><button id="bClose">Свернуть</button></div>
+  <button class="peek" id="peek"></button>
+  <div class="zm"><button id="zIn" aria-label="Приблизить">+</button><button id="zOut" aria-label="Отдалить">−</button></div>
+ </div>
+
+<style>
+.panel{background:var(--bg);overflow:auto;padding:22px max(16px,2vw) 34px}
+.pgen{font-size:14px;font-weight:600;color:var(--acc)}
+.panel h2{font-size:clamp(32px,8vw,42px);margin:4px 0 6px;overflow-wrap:anywhere}
+.up{display:flex;align-items:center;gap:8px;width:100%;min-height:48px;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:8px 14px;cursor:pointer;text-align:left;margin-top:10px}
+.up span{color:var(--mut)}
+.up b{font-weight:600}
+.cnt{color:var(--mut);margin:12px 0 0;font-size:16px}
+.cnt b{color:var(--ink)}
+.note{margin:14px 0 0;padding:12px 14px;background:var(--soft);border-radius:12px;font-size:16px}
+.list{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden}
+.item{display:flex;align-items:center;gap:10px;width:100%;min-height:54px;padding:10px 16px;border:0;border-bottom:1px solid var(--line);background:none;cursor:pointer;text-align:left}
+.item:last-child{border-bottom:0}
+.item:hover,.item:focus-visible{background:var(--accbg);outline:none}
+.item .nm{flex:1;font-size:18px;font-weight:500}
+.item.q .nm{color:var(--mut);font-style:italic}
+.item small{color:var(--mut);font-size:14px;white-space:nowrap}
+.item i{font-style:normal;color:var(--mut);font-size:22px;line-height:1}
+.item .no{width:28px;color:var(--mut);font-size:14px;flex:none}
+.item.me{background:var(--accbg)}.item.me .nm{color:var(--acc);font-weight:600}
+.sib{display:flex;flex-wrap:wrap;gap:8px}
+.sib button{min-height:44px;padding:8px 14px;border:1px solid var(--line);border-radius:22px;background:var(--card);cursor:pointer;font-size:16px}
+.sib button:hover{border-color:var(--acc)}
+.empty{color:var(--mut);margin:0}
+details summary{cursor:pointer;color:var(--mut);font-weight:600;font-size:15px;margin:26px 0 8px;min-height:32px}
+@media(max-width:900px){.panel{overflow:visible;padding-top:18px}}
+</style>
+ <aside class="panel" id="panel" aria-live="polite"></aside>
+</section>
+
+<style>
+.after{max-width:1380px;margin:0 auto;padding:clamp(26px,4vw,52px) max(4vw,16px)}
+.after h2{font-size:clamp(26px,4vw,34px);margin-bottom:6px}
+.lead{color:var(--mut);margin:0 0 16px}
+.rows{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:10px}
+.row{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:12px 16px;border:1px solid var(--line);border-radius:14px;background:var(--card);text-align:left;cursor:pointer}
+.row:hover,.row:focus-visible{border-color:var(--acc);outline:none}
+.row div{flex:1}
+.row b{display:block;font-size:19px;font-weight:600}
+.row span{color:var(--mut);font-size:14px}
+.row em{font-style:normal;white-space:nowrap;color:var(--acc);font-weight:600;font-size:15px}
+.qbox{display:flex;flex-wrap:wrap;gap:8px}
+.qbox button{min-height:44px;padding:8px 14px;border:1px dashed var(--mut);border-radius:22px;background:none;cursor:pointer;font-size:16px}
+.qbox small{color:var(--mut)}
+footer{background:var(--head);color:#e4d6d3;font-size:15px;padding:24px max(4vw,16px)}
+footer p{max-width:1380px;margin:0 auto}
+</style>
+<div class="after">
+ <h2>Главные ветви</h2>
+ <p class="lead">Нажмите на ветвь, чтобы перейти к ней.</p>
+ <div class="rows" id="cards"></div>
+ <h2 style="margin-top:40px">Имена, которые стоит сверить</h2>
+ <p class="lead">Эти имена прочитаны неуверенно.</p>
+ <div class="qbox" id="qlist"></div>
+</div>
+<footer><p>Составлено по рукописным листам родословной. Имена записаны так, как на листах.</p></footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+<script>
+{
+const SRC=`
+
+Бетар
+ Гелаг
+  Кхай
+   Кхай
+    Гела
+     Бетар
+      Точа
+       Элаг
+        Бетар
+         Довт
+         ПӀак
+          МургӀо
+           Денилсолта, Солтамурад
+          Еска
+           Шовхал, Жукхай
+         Сахкал
+          Татар
+           Ӏума
+            Наип
+             Бислан, Аслан, Ислам, Асламбек
+           Таси
+            Ӏела
+             Ӏумар, Рамзан
+           Ӏумаха
+            Узи
+             Нохьа
+           Салам, Яндарха
+          Дудаш, ЦӀуца
+         Ярач
+          Бутла
+           Якъуб
+            Ваха, Яхья, Яха
+         Точа
+        Элгакъа
+         Кока
+          Ӏамаг, Ӏиса, Ӏума, Херха, Хюча
+         ГӀенаш
+          Хаха, Гела, Жантоти, Хантоти
+         Татар
+          Озни
+          Эниг | маре яхана Терте Гюрге
+           ТӀуш, СаӀдулла, Гелаг, Элгакъа, Тоит, ПетӀимат, Чаба
+          Ама
+           Этума
+            Гюржелг
+             Мовсар, Жабраил, Меди
+            Хьюнахк
+            Элгакъа
+            Хьамад
+             Мухьмад
+           Артагӏа
+            Элберд
+             Махьмад
+              Саварбек, Мадаш, Новдаш, Хьамзат, Марет, Саламбек, Сулумбек
+             Ахьмад
+              Шахьболт
+               Ризван
+               Имран
+                Умар, Малати, Халид, Марьям
+               Лиана
+                Асхаб, Ислам, Милхан
+               Рустам
+                Джабраил, Иман
+               Ислам
+                Мухаммад, Фатима
+              Шахьи
+             С-Салахь
+              Беслан, Аслан, Мухьмад, Ӏумар
+             Зияуди
+              Лариса, ЗураӀи, Мухарбек, Зара, Лейла
+              Тухан
+               Байсангур, Бексолт, Бувайсар
+              Зелимхан
+               ИбрахӀим, АртагӀ, Карина, Сумайя
+              Хьамзат, Беслан, Берлант, Асет, Айшат
+             Султан
+              Малика, Ислам, Марем
+            Бисолта
+             Мажид
+              Адам, Ӏарби, Ӏумар, Асламбек, Ислам, Петимат, Радимхан, Милхан, Зарема, Сацита
+             ИсмаӀал
+              Беслан
+               Ислам, Муслим, Икрим, Рамзан, Фатима, Лейла
+              Баянт
+             Салауди
+              Ӏиса, Ислам, Ваха, Хеда, Эсет, Тоита, Диана
+            Мухтар
+             Ваха
+              Ибрахим, Залина, Марха, Макка, Петимат, Замира
+             Дукх-Ваха
+              Руслан, Малика, Исмайта?
+            Бексолта
+           БӀехо
+            Жанчора
+             Махьмад
+              Руслан, Ахьяд, Асламбек, Ризван, Мовлди, Мовли, Жамбулат, Нукар, Беслан, Лиза, Малика, Хеда, Луиза, Зарема, Лариса, Макка
+             Мухьмад
+              Салауди, Ӏалихан, КъӀурайш, Мурад, Зелимхан, Рамзан, Мелхи
+            СарӀела
+             Ӏумар
+              Али, Саварбек, Сурхо
+            Мусиг, Мусайта, Хьасан
+           Айбика | маре яхана Генаста Жокъалига
+            Жамалда, ШокӀара
+           Эсильха | маре яхана Сахане Точи Бахьиге
+            Або, Байсолта, Зарат, Боха, Балкхи, Бахо
+          Куракъа
+           Дара
+            Ахьмад
+            Им-Мохьмад
+             Мухьамад
+              Мовла
+              Маца
+               Ибрагим, Адам, Дагмара, Селима
+              Баца
+               Берс, Сулейман, Юнус
+              Муса
+               Дауд, Дара, Айша, Хеда, Хьава, Иман, Малика, Зайнап
+              Марет, Малика, Мадина, Макка
+             Мухтар
+              Марьям
+              Абдурахьман
+               Залина, Рукъият, Хеда, Байсангур, Ноха
+              Алихан
+               Хамзат, Лорса, Харис
+              Ахьмад-хан
+              Али (Ӏела)
+               Белла, Усман
+              Аюбхан
+               Исмаил, Хадижат, Ислам, Иса
+              Ӏусман? | возможно, тот же Усман, что и сын Али (Ӏела)
+              Умар
+               Ансар, Алина, Ибрагим
+              Хьава
+             Тимирхан
+             Султан
+              Арапхан, Тимирхан, Зелимхан
+             Саид-Мухьмад
+              Руслан, Анзор, Хьасан, Хьусен, Зулихан, Асет, Роман, Бекхан, Рамзан
+             Петимат
+              Хьамзат, Эсет, Болат, Аза, Лайла, Марат, Лалита, Тамара
+             Фариза
+            Исраил
+            Саид-Бек
+             Фердовси
+            Михаил
+             Петимат, Мехьти, Якъуб, Азман
+            Зайнап
+             Ибрахим, Дауд, Ӏиса, Рамзан, Аминат
+            Заидат | левый край листа обрезан, первые буквы имён не видны
+             Рамзан?, Руслан?, Асма?, Сацита?, Тасико
+            Бикато
+             Хадижат
+           Озни | на листе пометка «Озни зуда ялале…» — «до женитьбы»: потомков не оставил
+           Соврат | маре яхана Терте Брехой
+            Ибрахим, Жаби, Эска, Хазимат, Ховлт
+           Шовлакх | маре яхана Сагана Тимбере
+            Таркхо, Мовсар, Бази
+           Евлакх | маре яхана Кхоратох Доланка Ӏуморе
+            Ӏаддула?, Ковсар, Дина, Хьасан, Зика
+           Базар | маре яхана Кхоротаж Желиге
+            ГӀайрбек, Чама
+           Сули | маре яхана Мийста Мошга Писанига; конец списка на фото обрезан, часть имён пока не внесена
+            Байсар, Бижи, Махьмад, Ахьмад, Хьава
+          Бетар
+           Тазо?, Имада
+          Божи | маре яхана Желиге
+           Цатеш, Дано, Пучар, Заен
+         Масар
+          Цхьазг
+           БӀехо
+            Отташ
+         Мюстарг | маре яхана Акха-Бахьиге
+          Долтакъа-хьаж, Акха-хьаже, Товмирза-хьаже, Хьато-хьаже, Мисаргъа
+        Зуйза
+         Пхьар-кӀяза
+        Сухар
+         Чок
+         Чопа
+          КӀоцӀа
+           Муцар
+            Мамсур
+             Бендар
+              Нохчо
+               Ӏиса
+           Зураб
+            Бода
+             Хьусен
+             Герман
+              Паччахь
+               Роман, Абдул-Вахид, Расамбек, Асламбек
+             Элмарза
+         Чуйпа
+`;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function mk(raw,note){const q=raw.includes('?');raw=raw.replace(/\?/g,'').trim();let alias='';const m=raw.match(/\(([^)]+)\)/);if(m){alias=m[1];raw=raw.replace(m[0],'').trim()}return{name:raw,alias,q,note:note||'',children:[]}}
+function parse(src){let root,st=[];for(const ln of src.split('\n')){if(!ln.trim())continue;const ind=ln.match(/^ */)[0].length;const [a,note]=ln.trim().split(' | ');const ps=a.split(',').map(s=>s.trim()).filter(Boolean);for(const p of ps){const n=mk(p,ps.length===1?note:'');while(st.length&&st[st.length-1].i>=ind)st.pop();if(st.length)st[st.length-1].n.children.push(n);else root=n;st.push({i:ind,n})}}return root}
+const plural=(n,a,b,c)=>{const m=n%10,h=n%100;return m===1&&h!==11?a:m>=2&&m<=4&&(h<12||h>14)?b:c};
+const desc=n=>`${n} ${plural(n,'потомок','потомка','потомков')}`;
+
+const R=d3.hierarchy(parse(SRC));
+const ALL=R.descendants();
+ALL.forEach((d,i)=>{d.id=i;d.all=d.children||null;d.cnt=d.descendants().length-1});
+const MAXD=d3.max(ALL,d=>d.depth);
+document.getElementById('meta').textContent=`${ALL.length} ${plural(ALL.length,'имя','имени','имён')} · ${MAXD+1} поколений`;
+const label=d=>d.data.name+(d.data.alias?` (${d.data.alias})`:'');
+const ELAG=ALL.find(d=>d.depth===7);
+const find=(name,parent)=>ALL.find(d=>d.data.name===name&&(!parent||d.parent&&d.parent.data.name===parent));
+const phone=()=>innerWidth<=900;
+
+const cv=document.createElement('canvas').getContext('2d');
+const tw=s=>{cv.font='500 15px "Noto Sans", sans-serif';return cv.measureText(s).width};
+const DX=180;
+let sel=null;
+const svg=d3.select('#tree'),root=svg.append('g'),gB=root.append('g'),gG=root.append('g'),gL=root.append('g'),gN=root.append('g');
+const zoom=d3.zoom().scaleExtent([.2,2.4]).on('zoom',e=>root.attr('transform',e.transform));
+svg.call(zoom).on('dblclick.zoom',null);
+const dur=matchMedia('(prefers-reduced-motion: reduce)').matches?0:360;
+const T=d3.tree().nodeSize([42,DX]).separation((a,b)=>a.parent===b.parent?1:1.3);
+
+function collapseTo(depth){ALL.forEach(d=>{d.children=d.depth<depth?d.all:null})}
+function openPath(d){d.ancestors().forEach(a=>{if(a.all)a.children=a.all})}
+
+function update(){
+ T(R);
+ const nodes=R.descendants(),links=R.links();
+ nodes.forEach(d=>d.w=tw(label(d))+26);
+ const x0=d3.min(nodes,d=>d.x),x1=d3.max(nodes,d=>d.x),md=d3.max(nodes,d=>d.depth);
+ const path=new Set(sel?sel.ancestors():[]);
+ gB.selectAll('rect').data(d3.range(md+1)).join('rect').attr('class',i=>i%2?'b1':'b0').attr('x',i=>i*DX-22).attr('width',DX).attr('y',x0-80).attr('height',x1-x0+150);
+ gG.selectAll('text').data(d3.range(md+1)).join('text').attr('class','gl').attr('x',i=>i*DX-8).attr('y',x0-50).text(i=>`Поколение ${i+1}`);
+ gL.selectAll('path').data(links,l=>l.target.id).join('path').attr('class',l=>'lk'+(path.has(l.target)?' on':''))
+  .transition().duration(dur).attr('d',l=>{const s=l.source,t=l.target,sx=s.y+s.w,m=(sx+t.y)/2;return`M${sx},${s.x}C${m},${s.x} ${m},${t.x} ${t.y},${t.x}`});
+ const g=gN.selectAll('g.nd').data(nodes,d=>d.id).join(en=>{
+  const e=en.append('g').attr('class','nd').attr('tabindex',0).attr('transform',d=>{const p=d.parent||d;return`translate(${p.y},${p.x-16})`});
+  e.append('rect').attr('class','r').attr('height',32).attr('rx',8);
+  e.append('text').attr('class','t').attr('x',13).attr('y',21.5);
+  e.append('text').attr('class','bt').attr('y',21);
+  e.on('click',(ev,d)=>act(d)).on('keydown',(ev,d)=>{if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();act(d)}});
+  return e});
+ g.attr('class',d=>'nd'+(d.depth<=7?' anc':'')+(path.has(d)&&d!==sel?' on':'')+(d.data.q?' q':'')+(d===sel?' sel':'')).attr('aria-label',label);
+ g.transition().duration(dur).attr('transform',d=>`translate(${d.y},${d.x-16})`);
+ g.select('rect.r').attr('width',d=>d.w);
+ g.select('text.t').text(label);
+ g.select('.bt').attr('x',d=>d.w+7).text(d=>d.all&&!d.children?'+'+d.cnt:'');
+}
+
+function center(d,k){const el=svg.node(),W=el.clientWidth,H=el.clientHeight;if(!W)return;const cur=d3.zoomTransform(el);k=k||Math.max(cur.k,.8);
+ svg.transition().duration(dur+150).call(zoom.transform,d3.zoomIdentity.translate(W*(W<600?.18:.3)-d.y*k,H/2-d.x*k).scale(k))}
+function fit(){const b=gN.node().getBBox(),el=svg.node(),W=el.clientWidth,H=el.clientHeight;if(!b.width||!W)return;
+ const k=Math.min(1.1,.92*Math.min(W/(b.width+60),H/(b.height+120)));
+ svg.transition().duration(dur+150).call(zoom.transform,d3.zoomIdentity.translate(W/2-(b.x+b.width/2)*k,H/2-(b.y+b.height/2)*k).scale(k))}
+
+function setView(v){document.body.dataset.view=v;if(v==='tree'){update();center(sel,phone()?.95:null)}}
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{setView(b.dataset.v);scrollTo({top:document.querySelector('.tools').offsetTop,behavior:'auto'})});
+document.getElementById('peek').onclick=()=>{setView('card');showPanel()};
+function showPanel(){if(phone())document.getElementById('panel').scrollIntoView({block:'start',behavior:dur?'smooth':'auto'});else document.getElementById('panel').scrollTop=0}
+
+function act(d){if(d.all){if(!d.children)d.children=d.all;else if(sel===d)d.children=null}select(d);update();center(d)}
+function go(d){openPath(d);if(d.all)d.children=d.all;select(d);
+ if(phone()&&document.body.dataset.view==='tree'){update();center(d);return}
+ if(phone())document.body.dataset.view='card';
+ update();center(d,Math.max(d3.zoomTransform(svg.node()).k,.85));showPanel()}
+
+const byId=id=>ALL[id];
+const item=(d,extra,cls)=>`<button class="item${d.data.q?' q':''}${cls?' '+cls:''}" data-id="${d.id}">${extra||''}<span class="nm">${esc(label(d))}</span>${d.cnt?`<small>${desc(d.cnt)}</small>`:''}<i>›</i></button>`;
+function select(d){sel=d;const P=document.getElementById('panel');
+ document.getElementById('peek').textContent=`Карточка: ${label(d)} ›`;
+ const anc=d.ancestors().reverse(),kids=d.all||[],sib=d.parent?d.parent.all.filter(s=>s!==d):[];
+ const note=d.data.note?d.data.note.split('; ').map(n=>`<p class="note">${/^маре яхана/.test(n)?'На листе: «'+esc(n)+'»':esc(n[0].toUpperCase()+n.slice(1))}</p>`).join(''):'';
+ const qn=d.data.q?'<p class="note">Имя прочитано неуверенно, его стоит сверить с оригиналом.</p>':'';
+ P.innerHTML=`<div class="pgen">Поколение ${d.depth+1}</div><h2>${esc(d.data.name)}</h2>
+ ${d.data.alias?`<p class="cnt">Также: ${esc(d.data.alias)}</p>`:''}
+ ${d.parent?`<button class="up" data-id="${d.parent.id}"><span>‹ Родитель:</span><b>${esc(label(d.parent))}</b></button>`:'<p class="cnt">Самый ранний предок в записи</p>'}
+ <p class="cnt"><b>${kids.length}</b> ${plural(kids.length,'ребёнок','ребёнка','детей')} · <b>${d.cnt}</b> ${plural(d.cnt,'потомок','потомка','потомков')} в записи</p>
+ ${note}${qn}
+ <h3>Дети</h3>${kids.length?`<div class="list">${kids.map(k=>item(k)).join('')}</div>`:'<p class="empty">На листах дети не записаны.</p>'}
+ ${sib.length?`<h3>Братья и сёстры</h3><div class="sib">${sib.map(s=>`<button data-id="${s.id}">${esc(label(s))}</button>`).join('')}</div>`:''}
+ <details${phone()?'':' open'}><summary>Линия предков · ${anc.length} поколений</summary><div class="list">${anc.map(a=>item(a,`<span class="no">${a.depth+1}</span>`,a===d?'me':'')).join('')}</div></details>`;
+}
+document.getElementById('panel').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)go(byId(+b.dataset.id))});
+
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').replace(/[ӏi1l|ьъ\s-]/g,'');
+const q=document.getElementById('q'),res=document.getElementById('res');
+const where=d=>d.ancestors().slice(1,4).map(a=>a.data.name).join(' › ');
+q.addEventListener('input',()=>{const v=norm(q.value);if(!v){res.style.display='none';return}
+ const hits=ALL.filter(d=>norm(d.data.name+(d.data.alias||'')).includes(v)).sort((a,b)=>{const r=d=>{const n=norm(d.data.name);return n===v?0:n.startsWith(v)?1:2};return r(a)-r(b)||a.depth-b.depth}).slice(0,20);
+ res.innerHTML=hits.length?hits.map(d=>`<button data-id="${d.id}"><b>${esc(label(d))}</b><small>${esc(where(d)?'от '+where(d):'родоначальник')} · поколение ${d.depth+1}</small></button>`).join(''):'<p class="empty" style="padding:12px 16px">Никого не нашлось. Попробуйте часть имени.</p>';
+ res.style.display='block'});
+q.addEventListener('keydown',e=>{if(e.key==='Enter'){const b=res.querySelector('button');if(b)b.click()}if(e.key==='Escape')res.style.display='none'});
+res.addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(!b)return;res.style.display='none';q.value='';q.blur();go(byId(+b.dataset.id))});
+document.addEventListener('click',e=>{if(!e.target.closest('.srch'))res.style.display='none'});
+
+document.getElementById('bFit').onclick=fit;
+document.getElementById('bOpen').onclick=()=>{collapseTo(99);update();fit()};
+document.getElementById('bClose').onclick=()=>{collapseTo(9);if(sel)openPath(sel);update();center(sel||ELAG,.85)};
+document.getElementById('zIn').onclick=()=>svg.transition().duration(dur).call(zoom.scaleBy,1.3);
+document.getElementById('zOut').onclick=()=>svg.transition().duration(dur).call(zoom.scaleBy,1/1.3);
+
+const big=[['Бетар','Элаг'],['Элгакъа'],['Сухар'],['Татар','Элгакъа'],['Ама'],['Куракъа'],['Дара','Куракъа'],['Им-Мохьмад'],['Артагӏа'],['БӀехо']].map(([n,p])=>find(n,p)).filter(Boolean);
+document.getElementById('cards').innerHTML=big.map(d=>`<button class="row" data-id="${d.id}"><div><b>${esc(label(d))}</b><span>от ${esc(where(d))}</span></div><em>${desc(d.cnt)}</em></button>`).join('');
+document.getElementById('cards').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)go(byId(+b.dataset.id))});
+const qs=ALL.filter(d=>d.data.q);
+document.getElementById('qlist').innerHTML=qs.length?qs.map(d=>`<button data-id="${d.id}">${esc(d.data.name)} <small>· ${esc(d.parent?d.parent.data.name:'')}</small></button>`).join(''):'<p class="empty">Всё сверено.</p>';
+document.getElementById('qlist').addEventListener('click',e=>{const b=e.target.closest('[data-id]');if(b)go(byId(+b.dataset.id))});
+
+collapseTo(8);
+const TT=find('Татар','Элгакъа');openPath(TT);TT.children=TT.all;
+select(ELAG);update();
+requestAnimationFrame(()=>center(ELAG,.85));
+document.fonts&&document.fonts.ready.then(()=>update());
+}
+</script>
+</body>
+</html>
